@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>파스칼 공부방</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7931e">
+<meta name="theme-color" content="#bff3fb">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,11 +24,12 @@
 (function(){if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}})();
 </script>
 <style>
-  :root{--main:#f7931e;--main-d:#d4700a;--bg:#f4f7f6;--card:#fff;--line:#e3e8e6;--txt:#22302b;--sub:#6b7a74;--red:#e25b5b;--blue:#3d7be0;--amber:#e0a23d}
+  :root{--main:#ff6680;--main-d:#e0475f;--bg:#eefbfd;--card:#fff;--line:#e3e8e6;--txt:#22302b;--sub:#6b7a74;--red:#e25b5b;--blue:#3d7be0;--amber:#e0a23d}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt)}
-  header{background:var(--main);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
-  header h1{font-size:18px;margin:0}
+  header{background:linear-gradient(180deg,#bff3fb,#d9f8fc);color:#3b2f4a;border-bottom:3px solid #8fd8ec;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0;color:#ff5c7a;font-weight:900;display:flex;align-items:center;gap:8px}
+  header h1 img{width:34px;height:34px;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   header small{opacity:.85}
   nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
   nav button{border:0;background:none;padding:14px 14px;font-size:14px;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
@@ -51,10 +52,10 @@
   .btn.red{background:var(--red)}
   .btn:disabled{opacity:.4;cursor:default}
   .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:600}
-  .b-in{background:#e3f6ee;color:var(--main-d)}
+  .b-in{background:#ffe3e9;color:var(--main-d)}
   .b-out{background:#e6eefc;color:var(--blue)}
   .b-none{background:#f0f0f0;color:#888}
-  .b-paid{background:#e3f6ee;color:var(--main-d)}
+  .b-paid{background:#ffe3e9;color:var(--main-d)}
   .b-unpaid{background:#fdeaea;color:var(--red)}
   input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
   label{font-size:13px;color:var(--sub);display:block;margin:8px 0 4px}
@@ -97,7 +98,7 @@
 </head>
 <body>
 <header>
-  <div><h1 id="hdrName">🍊 파스칼 공부방</h1><small>학습관리 · 등하원 알림 · 주간 리포트 · 카드 수납</small></div>
+  <div><h1><img src="icon-192.png" alt=""><span id="hdrName">파스칼 공부방</span></h1><small>학습관리 · 등하원 알림 · 주간 리포트 · 카드 수납</small></div>
   <div style="text-align:right"><small id="hdrDate"></small> <small style="opacity:.8">v1.5</small><br><button id="installBtn" class="btn gray" style="display:none;margin-top:6px">📲 앱 설치</button> <button class="btn gray" style="margin-top:6px" onclick="shareApp()">💬 카톡 공유</button></div>
 </header>
 <nav id="nav">
@@ -475,7 +476,7 @@ async function shareToKakao(){
 async function copyShare(){try{await navigator.clipboard.writeText(SHARE_TEXT);toast('복사되었습니다. 카톡 대화창에 붙여넣기 하세요')}catch(e){prompt('아래 주소를 복사해서 카톡으로 보내세요',APP_URL)}}
 if(/KAKAOTALK/i.test(navigator.userAgent))document.getElementById('kakaoBar').style.display='block';
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}catch(e){}
-function render(){document.getElementById('hdrName').textContent='🍊 '+db.settings.name;document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});renderDash();renderAtt();renderStu();renderRep();renderPay();renderLog()}
+function render(){document.getElementById('hdrName').textContent=db.settings.name;document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});renderDash();renderAtt();renderStu();renderRep();renderPay();renderLog()}
 loadSettings();render();loadRepForm();autoReportTick();
 </script>
 </body>
