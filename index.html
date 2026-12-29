@@ -176,7 +176,8 @@
     <div class="card">
       <h2>월 수강료 수납 <span class="muted" id="payMonthLbl"></span>
         <span style="float:right;display:flex;gap:6px"><input type="month" id="payMonth" style="width:160px"><button class="btn gray" onclick="sendUnpaidNotice()">미납자 결제링크 일괄 발송</button></span></h2>
-      <table><thead><tr><th>학생</th><th>학부모</th><th>청구금액</th><th>상태</th><th>결제정보</th><th></th></tr></thead><tbody id="payBody"></tbody></table>
+      <div id="bizBar" class="muted" style="margin:4px 0 8px;font-size:13px"></div>
+<table><thead><tr><th>학생</th><th>학부모</th><th>청구금액</th><th>상태</th><th>결제정보</th><th></th></tr></thead><tbody id="payBody"></tbody></table>
     </div>
     <div class="card"><h2>결제 내역</h2><div id="payHist"></div></div>
   </section>
@@ -200,6 +201,17 @@
         <div><label>주간 리포트 자동 발송 요일</label><select id="setRepDay"><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option><option value="6">토</option><option value="0">일</option></select></div>
         <div><label>자동 발송 시간</label><input type="time" id="setRepTime"></div>
       </div>
+      <h2 style="margin-top:20px">사업자 정보 (카드결제 가맹점 정보)</h2>
+      <p class="muted" style="margin-top:0">카드결제 화면과 결제완료 문자에 표시됩니다. PG(카드결제) 가입 심사에도 같은 정보가 필요합니다.</p>
+      <div class="row">
+        <div><label>상호 (사업자등록증 상호)</label><input id="setBizName" placeholder="파스칼 공부방"></div>
+        <div><label>사업자등록번호</label><input id="setBizNo" placeholder="000-00-00000" maxlength="12" inputmode="numeric"><small id="bizNoChk" class="muted"></small></div>
+      </div>
+      <div class="row">
+        <div><label>대표자명</label><input id="setBizOwner"></div>
+        <div><label>대표 연락처</label><input id="setBizTel" placeholder="010-0000-0000"></div>
+      </div>
+      <label>사업장 주소</label><input id="setBizAddr" placeholder="경기도 성남시 ...">
       <h2 style="margin-top:20px">연동 설정 (실서비스용)</h2>
       <label>문자 발송 방식</label>
       <select id="setSendMode">
@@ -211,12 +223,19 @@
       <input id="setApi" placeholder="https://api.내공부방.kr">
       <label>카드결제 방식</label>
       <select id="setPayMode">
+        <option value="portone">PG 카드결제 · 포트원 (카드번호 입력 결제창 · 실제 결제, 추천)</option>
         <option value="demo">데모 결제창 (테스트용, 실제 결제 없음)</option>
         <option value="link">외부 결제링크 (결제선생·페이앱 등에서 만든 링크를 문자로 발송)</option>
         <option value="toss">토스페이먼츠 연동 (서버 필요)</option>
       </select>
       <label>외부 결제링크 주소 (결제링크 방식일 때. 학생별 링크가 따로면 비워두고 결제 시 입력)</label>
       <input id="setPayLink" placeholder="https://...">
+      <div id="poBox" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px">
+        <b>포트원 PG 카드결제 설정</b>
+        <p class="muted" style="margin:4px 0">포트원(portone.io) 가입 → 사업자등록번호로 카드 PG 계약 → 관리자콘솔 [결제 연동]에서 아래 두 값을 복사해 넣으세요. 테스트 채널 키로는 실제 돈이 나가지 않는 시험 결제가 됩니다.</p>
+        <label>Store ID</label><input id="setPoStore" placeholder="store-xxxxxxxx-xxxx-...">
+        <label>채널 키 (카드 결제 채널)</label><input id="setPoChannel" placeholder="channel-key-xxxxxxxx-...">
+      </div>
       <label>토스페이먼츠 클라이언트 키 (토스 방식일 때)</label>
       <input id="setToss" placeholder="test_ck_xxxxxxxx">
       <h2 style="margin-top:20px">데이터 백업 / 다른 기기로 옮기기</h2>
@@ -227,6 +246,11 @@
       <button class="btn red" style="margin-left:6px" onclick="if(confirm('모든 데이터를 초기화할까요?')){store.removeItem(KEY);location.reload()}">데이터 초기화</button></div>
     </div>
   </section>
+  <footer style="font-size:12px;color:var(--sub);text-align:center;line-height:1.7;padding:6px 0 18px">
+    <a href="guide.html" style="color:var(--main-d);font-weight:700">수강안내 · 수강료 · 환불규정 · 이용약관 · 개인정보처리방침</a><br>
+    상호: 파스칼 공부방 | 대표자: 전혜주 | 사업자등록번호: 488-94-02129<br>
+    주소: 경기 용인시 수지구 수풍로 13, 101동 106호 | 연락처: 010-7590-7845
+  </footer>
 </main>
 
 <!-- 학생 모달 -->
@@ -266,7 +290,7 @@
   <label>카드번호</label><input id="cardNo" placeholder="0000-0000-0000-0000" maxlength="19">
   <div class="row"><div><label>유효기간 (MM/YY)</label><input id="cardExp" placeholder="12/29" maxlength="5"></div><div><label>비밀번호 앞 2자리</label><input id="cardPw" type="password" maxlength="2"></div></div>
   <div class="row"><div><label>생년월일 6자리</label><input id="cardBirth" maxlength="6"></div><div><label>할부</label><select id="cardInst"><option value="0">일시불</option><option value="2">2개월</option><option value="3">3개월</option><option value="6">6개월</option></select></div></div>
-  <p class="muted">데모 결제창입니다. 실제 카드 정보는 저장/전송되지 않으며, 실서비스에서는 PG사(토스페이먼츠 등) 결제창으로 대체됩니다.</p>
+  <p class="muted">데모 결제창입니다. 실제 카드 정보는 저장/전송되지 않습니다. 실제 결제는 설정 &gt; 카드결제 방식을 [PG 카드결제 · 포트원]으로 바꾸면 PG사 보안 결제창에서 카드번호를 입력해 결제됩니다.</p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gray" onclick="closeModal('payModal')">취소</button><button class="btn" onclick="doPay()">결제하기</button></div>
 </div></div>
 
@@ -298,6 +322,7 @@ let db=JSON.parse(store.getItem(KEY)||'null')||{
   logs:[],
   lastAutoWeek:''
 };
+if(db.settings&&!(db.settings.biz&&db.settings.biz.no)){db.settings.biz={name:'파스칼 공부방',no:'488-94-02129',owner:'전혜주',tel:'010-7590-7845',addr:'경기 용인시 수지구 수풍로 13, 101동 106호'}}
 if(db.settings&&/비타민/.test(db.settings.name||'')){db.settings.name='파스칼 공부방';store.setItem(KEY,JSON.stringify(db))}
 function save(){store.setItem(KEY,JSON.stringify(db))}
 const stu=id=>db.students.find(s=>s.id===id);
@@ -419,6 +444,7 @@ function renderPay(){const pm=document.getElementById('payMonth');if(!pm.value)p
   document.getElementById('payHist').innerHTML=db.payments.length?`<table><tr><th>일시</th><th>학생</th><th>대상월</th><th>금액</th><th>카드</th><th>상태</th></tr>${db.payments.slice().reverse().map(p=>`<tr><td>${p.at}</td><td>${stu(p.stuId)?.name||'(삭제됨)'}</td><td>${p.month}</td><td>${won(p.amount)}</td><td>${p.card}</td><td>${p.status==='paid'?'<span class="badge b-paid">승인</span>':'<span class="badge b-none">취소</span>'}</td></tr>`).join('')}</table>`:'<p class="muted">결제 내역이 없습니다.</p>'}
 document.getElementById('payMonth').onchange=renderPay;
 function openPay(sid){payTarget=sid;const s=stu(sid);const m=payMonth.value;
+  if(db.settings.payMode==='portone'){return portonePay(s,m)}
   if(db.settings.payMode==='toss'){if(!db.settings.toss)return toast('설정에서 토스 클라이언트 키를 입력하세요');return tossPay(s,m)}
   if(db.settings.payMode==='link'){return sendPayLink(sid)}
   document.getElementById('payInfo').textContent=`${s.name} 학생 ${m} 수강료\n결제금액: ${won(s.fee)}`;['cardNo','cardExp','cardPw','cardBirth'].forEach(i=>document.getElementById(i).value='');document.getElementById('payModal').classList.add('show')}
@@ -427,18 +453,50 @@ cardExp.oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);if(v.lengt
 async function doPay(){const no=cardNo.value.replace(/-/g,'');if(no.length<15||!/^\d{2}\/\d{2}$/.test(cardExp.value)||cardPw.value.length<2||cardBirth.value.length<6){toast('카드 정보를 확인해 주세요');return}
   const s=stu(payTarget);const m=payMonth.value;const p={id:uid(),stuId:s.id,month:m,amount:s.fee,method:'card',card:cardBrand(no)+' ****'+no.slice(-4),inst:cardInst.value,at:new Date().toLocaleString('ko-KR'),status:'paid'};
   db.payments.push(p);save();closeModal('payModal');
-  await sendMessage('결제완료',s,`[${db.settings.name}] ${s.name} 학생 ${m.replace('-','년 ')}월 수강료 ${won(s.fee)} 카드결제가 완료되었습니다.\n(${p.card}, ${p.inst==='0'?'일시불':p.inst+'개월'})\n감사합니다.`);
+  await sendMessage('결제완료',s,`[${db.settings.name}] ${s.name} 학생 ${m.replace('-','년 ')}월 수강료 ${won(s.fee)} 카드결제가 완료되었습니다.\n(${p.card}, ${p.inst==='0'?'일시불':p.inst+'개월'})${bizLine()}\n감사합니다.`);
   toast('결제 완료 · 영수증 문자 발송');render()}
 function cardBrand(n){return n[0]==='4'?'VISA':n[0]==='5'?'Master':n.startsWith('9')?'국내카드':'카드'}
-async function refund(pid){if(!confirm('결제를 취소할까요?'))return;const p=db.payments.find(x=>x.id===pid);p.status='canceled';save();const s=stu(p.stuId);if(s)await sendMessage('결제취소',s,`[${db.settings.name}] ${s.name} 학생 ${p.month} 수강료 ${won(p.amount)} 결제가 취소되었습니다.`);render()}
-async function manualPaid(sid){const s=stu(sid);const m=payMonth.value;const how=prompt(`${s.name} ${m} 수납 방법을 입력하세요 (예: 결제선생 카드, 계좌이체, 현금, 카드단말기)`,'결제선생 카드');if(!how)return;
+async function refund(pid){const p=db.payments.find(x=>x.id===pid);if(!confirm(p.method==='pg'?'PG 카드결제 건입니다.\n실제 카드 승인취소는 포트원 관리자콘솔 [결제 내역]에서 해야 합니다.\n앱 기록을 취소로 바꿀까요?':'결제를 취소할까요?'))return;p.status='canceled';save();const s=stu(p.stuId);if(s)await sendMessage('결제취소',s,`[${db.settings.name}] ${s.name} 학생 ${p.month} 수강료 ${won(p.amount)} 결제가 취소되었습니다.`);render()}
+async function manualPaid(sid){const s=stu(sid);const m=payMonth.value;const how=prompt(`${s.name} ${m} 수납 방법을 입력하세요 (예: PG 카드결제(결제링크), 결제선생 카드, 계좌이체, 현금, 카드단말기)`,db.settings.payMode==='portone'?'PG 카드결제(결제링크)':'결제선생 카드');if(!how)return;
   db.payments.push({id:uid(),stuId:sid,month:m,amount:s.fee,method:'manual',card:how,inst:'0',at:new Date().toLocaleString('ko-KR'),status:'paid'});save();
   await sendMessage('수납확인',s,`[${db.settings.name}] ${s.name} 학생 ${m.replace('-','년 ')}월 수강료 ${won(s.fee)} 수납이 확인되었습니다. 감사합니다.`);toast('수납 처리 완료');render()}
 async function sendPayLink(sid){const s=stu(sid);const m=payMonth.value;let link=db.settings.payLink;
-  if(db.settings.payMode==='link'&&!link){link=prompt(`${s.name} 학부모님께 보낼 결제링크를 붙여넣으세요 (결제선생/페이앱에서 생성)`);if(!link)return}
+  if(db.settings.payMode==='portone'){if(!poReady())return;link=parentPayUrl(s,m)}
+  else if(db.settings.payMode==='link'&&!link){link=prompt(`${s.name} 학부모님께 보낼 결제링크를 붙여넣으세요 (결제선생/페이앱에서 생성)`);if(!link)return}
   if(!link)link=(db.settings.api||'https://pay.example.com')+'/pay?sid='+sid+'&m='+m;
   await sendMessage('결제요청',s,`[${db.settings.name}] ${s.name} 학생 ${m.replace('-','년 ')}월 수강료 ${won(s.fee)} 안내드립니다.\n아래 링크에서 카드결제 가능합니다.\n${link}`);toast(s.name+' 학부모님께 결제링크 발송');render()}
 async function sendUnpaidNotice(){const m=payMonth.value;const list=db.students.filter(s=>!payOf(s.id,m));bulkMode=true;try{for(const s of list)await sendPayLink(s.id)}finally{bulkMode=false}toast(list.length+'명 결제링크 준비 완료');showQueue()}
+/* ---------- 사업자 정보 / 포트원 PG 카드결제 ---------- */
+function bizNoFmt(v){const d=String(v||'').replace(/\D/g,'').slice(0,10);return d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5):d.length>3?d.slice(0,3)+'-'+d.slice(3):d}
+function bizNoValid(v){const d=String(v||'').replace(/\D/g,'');if(d.length!==10)return false;const w=[1,3,7,1,3,7,1,3,5];let s=0;for(let i=0;i<9;i++)s+=+d[i]*w[i];s+=Math.floor(+d[8]*5/10);return (10-s%10)%10===+d[9]}
+const biz=()=>db.settings.biz||{};
+function bizLine(){const b=biz();return b.no?`\n가맹점: ${b.name||db.settings.name} (사업자 ${b.no})`:''}
+function renderBizBar(){const el=document.getElementById('bizBar');if(!el)return;const b=biz();const mode={portone:'PG 카드결제(포트원)',demo:'데모 결제창',link:'외부 결제링크',toss:'토스페이먼츠'}[db.settings.payMode||'demo'];
+  el.innerHTML=b.no?`가맹점: <b>${b.name||db.settings.name}</b> · 사업자 ${b.no}${b.owner?' · 대표 '+b.owner:''} · 결제방식: ${mode}`:`<span style="color:#c0392b">사업자 정보가 없습니다. 설정 &gt; 사업자 정보에 사업자등록번호를 입력하세요.</span> · 결제방식: ${mode}`}
+function poReady(){if(!db.settings.poStore||!db.settings.poChannel){toast('설정에서 포트원 Store ID와 채널 키를 입력하세요');return false}if(!biz().no){toast('설정에서 사업자등록번호를 먼저 입력하세요');return false}return true}
+function loadPortOne(){return new Promise((ok,no)=>{if(window.PortOne)return ok();const sc=document.createElement('script');sc.src='https://cdn.portone.io/v2/browser-sdk.js';sc.onload=ok;sc.onerror=()=>no(new Error('포트원 SDK 로드 실패'));document.head.appendChild(sc)})}
+const PEND='pascal_pg_pending';
+async function portonePay(s,m){if(!poReady())return;
+  const paymentId='pay-'+s.id+'-'+m.replace('-','')+'-'+Date.now().toString(36);
+  store.setItem(PEND,JSON.stringify({paymentId,stuId:s.id,month:m,amount:s.fee}));
+  try{await loadPortOne();
+    const r=await PortOne.requestPayment({storeId:db.settings.poStore,channelKey:db.settings.poChannel,paymentId,orderName:`${s.name} ${m} 수강료`,totalAmount:+s.fee,currency:'CURRENCY_KRW',payMethod:'CARD',
+      customer:{fullName:s.parent||s.name,phoneNumber:(s.phone||'').replace(/\D/g,'')||undefined},redirectUrl:location.href.split(/[?#]/)[0]+'?pgReturn=1'});
+    if(!r)return; // 모바일: 결제 후 redirectUrl로 돌아와 처리
+    if(r.code!==undefined){store.removeItem(PEND);return toast('결제 취소/실패: '+(r.message||r.code))}
+    await finishPortone(r.paymentId)}catch(e){store.removeItem(PEND);toast(e.message||'결제창 오류')}}
+async function finishPortone(pid){const pd=JSON.parse(store.getItem(PEND)||'null');store.removeItem(PEND);
+  if(!pd||pd.paymentId!==pid)return toast('결제 결과를 확인하지 못했습니다. 포트원 콘솔에서 확인 후 [수납처리] 하세요');
+  if(db.payments.some(p=>p.pgId===pid))return;
+  const s=stu(pd.stuId);const p={id:uid(),stuId:pd.stuId,month:pd.month,amount:pd.amount,method:'pg',card:'PG 카드결제',inst:'0',pgId:pid,at:new Date().toLocaleString('ko-KR'),status:'paid'};
+  db.payments.push(p);save();
+  if(s)await sendMessage('결제완료',s,`[${db.settings.name}] ${s.name} 학생 ${pd.month.replace('-','년 ')}월 수강료 ${won(pd.amount)} 카드결제가 완료되었습니다.${bizLine()}\n감사합니다.`);
+  toast('카드결제 완료 · 영수증 문자 발송');render()}
+function handlePgReturn(){const q=new URLSearchParams(location.search);if(!q.get('pgReturn'))return;history.replaceState(null,'',location.pathname);
+  document.querySelector('[data-tab="pay"]')?.click();
+  if(q.get('code')){store.removeItem(PEND);toast('결제 취소/실패: '+(q.get('message')||q.get('code')));return}
+  if(q.get('paymentId'))finishPortone(q.get('paymentId'))}
+function parentPayUrl(s,m){const b=biz();const q=new URLSearchParams({st:db.settings.poStore,ch:db.settings.poChannel,n:db.settings.name,s:s.name,id:s.id,m,a:s.fee,bn:b.name||db.settings.name,bno:b.no||'',bo:b.owner||'',bt:b.tel||'',ba:b.addr||''});return APP_URL+'pay.html?'+q.toString()}
 // 토스페이먼츠 실결제 (클라이언트 키 설정 시). 승인(confirm)은 반드시 서버에서 시크릿 키로 처리
 function tossPay(s,m){const go=()=>{const tp=TossPayments(db.settings.toss);tp.requestPayment('카드',{amount:s.fee,orderId:'ord_'+s.id+'_'+m.replace('-','')+'_'+Date.now(),orderName:`${s.name} ${m} 수강료`,customerName:s.parent,successUrl:(db.settings.api||location.origin)+'/payments/success',failUrl:(db.settings.api||location.origin)+'/payments/fail'}).catch(e=>toast('결제 취소/실패: '+e.message))};
   if(window.TossPayments)return go();const sc=document.createElement('script');sc.src='https://js.tosspayments.com/v1/payment';sc.onload=go;sc.onerror=()=>toast('토스 SDK 로드 실패');document.head.appendChild(sc)}
@@ -450,8 +508,12 @@ function renderDash(){const d=db.att[today()]||{};const inN=db.students.filter(s
   document.getElementById('stats').innerHTML=[['전체 학생',db.students.length+'명'],['현재 등원 중',inN+'명'],['오늘 하원',outN+'명'],['이번달 미납',unpaid.length+'명 · '+won(unpaid.reduce((a,s)=>a+s.fee,0))],['이번주 리포트',repDone+'/'+db.students.length+' 작성']].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
   document.getElementById('dashAtt').innerHTML=`<table>${db.students.map(s=>{const [st,c]=attStatus(s.id);const r=d[s.id]||{};return `<tr><td>${s.name}</td><td><span class="badge ${c}">${st}</span></td><td>${r.in||''}${r.out?' → '+r.out:''}</td></tr>`}).join('')}</table>`;
   document.getElementById('phonePreview').innerHTML='<div class="muted" style="text-align:center;margin-bottom:8px">학부모 문자/알림톡</div>'+(db.logs.slice(0,5).map(l=>`<div class="bubble">${l.text}<small>${l.at} · ${l.type}</small></div>`).join('')||'<p class="muted" style="text-align:center">등원 버튼을 눌러보세요</p>')}
-function loadSettings(){const s=db.settings;setName.value=s.name;setSender.value=s.sender;setRepDay.value=s.repDay;setRepTime.value=s.repTime;setApi.value=s.api;setToss.value=s.toss;setPayMode.value=s.payMode||'demo';setPayLink.value=s.payLink||'';setSendMode.value=sendMode()}
-function saveSettings(){Object.assign(db.settings,{name:setName.value.trim()||'파스칼 공부방',sender:setSender.value.trim(),repDay:setRepDay.value,repTime:setRepTime.value||'18:00',api:setApi.value.trim(),toss:setToss.value.trim(),payMode:setPayMode.value,payLink:setPayLink.value.trim(),sendMode:setSendMode.value});save();render();toast('설정 저장 완료')}
+function loadSettings(){const s=db.settings;setName.value=s.name;setSender.value=s.sender;setRepDay.value=s.repDay;setRepTime.value=s.repTime;setApi.value=s.api;setToss.value=s.toss;setPayMode.value=s.payMode||'demo';setPayLink.value=s.payLink||'';setSendMode.value=sendMode();const b=biz();setBizName.value=b.name||'';setBizNo.value=b.no||'';setBizOwner.value=b.owner||'';setBizTel.value=b.tel||'';setBizAddr.value=b.addr||'';setPoStore.value=s.poStore||'';setPoChannel.value=s.poChannel||'';bizNoCheck()}
+function bizNoCheck(){const v=setBizNo.value;bizNoChk.textContent=!v?'':bizNoValid(v)?'✓ 올바른 사업자등록번호 형식':'번호를 다시 확인하세요 (10자리, 검증번호 불일치)';bizNoChk.style.color=bizNoValid(v)?'#1e8449':'#c0392b'}
+setBizNo.oninput=e=>{e.target.value=bizNoFmt(e.target.value);bizNoCheck()};
+function saveSettings(){Object.assign(db.settings,{name:setName.value.trim()||'파스칼 공부방',sender:setSender.value.trim(),repDay:setRepDay.value,repTime:setRepTime.value||'18:00',api:setApi.value.trim(),toss:setToss.value.trim(),payMode:setPayMode.value,payLink:setPayLink.value.trim(),sendMode:setSendMode.value,poStore:setPoStore.value.trim(),poChannel:setPoChannel.value.trim(),biz:{name:setBizName.value.trim(),no:bizNoFmt(setBizNo.value),owner:setBizOwner.value.trim(),tel:setBizTel.value.trim(),addr:setBizAddr.value.trim()}});
+  if(db.settings.biz.no&&!bizNoValid(db.settings.biz.no)&&!confirm('사업자등록번호 검증에 실패했습니다. 그래도 저장할까요?'))return;
+  save();render();toast('설정 저장 완료')}
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='파스칼공부방_백업_'+today()+'.json';a.click()}
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(!confirm('현재 데이터를 백업 파일로 덮어쓸까요?'))return;db=d;save();loadSettings();render();toast('불러오기 완료')}catch(e){toast('올바른 백업 파일이 아닙니다')}};r.readAsText(f)}
 /* 앱 설치(PWA) / 공유 */
@@ -476,8 +538,8 @@ async function shareToKakao(){
 async function copyShare(){try{await navigator.clipboard.writeText(SHARE_TEXT);toast('복사되었습니다. 카톡 대화창에 붙여넣기 하세요')}catch(e){prompt('아래 주소를 복사해서 카톡으로 보내세요',APP_URL)}}
 if(/KAKAOTALK/i.test(navigator.userAgent))document.getElementById('kakaoBar').style.display='block';
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}catch(e){}
-function render(){document.getElementById('hdrName').textContent=db.settings.name;document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});renderDash();renderAtt();renderStu();renderRep();renderPay();renderLog()}
-loadSettings();render();loadRepForm();autoReportTick();
+function render(){document.getElementById('hdrName').textContent=db.settings.name;document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});renderDash();renderAtt();renderStu();renderRep();renderPay();renderLog();renderBizBar()}
+loadSettings();render();loadRepForm();autoReportTick();handlePgReturn();
 </script>
 </body>
 </html>

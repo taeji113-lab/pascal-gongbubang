@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수강료 카드결제</title>
+<meta name="robots" content="noindex">
+<script>
+// 카카오톡 안에서 열리면 일반 브라우저로 전환 (결제창 호환)
+(function(){if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}})();
+</script>
+<style>
+  :root{--main:#ff6680;--main-d:#e0475f;--bg:#eefbfd;--line:#e3e8e6;--txt:#22302b;--sub:#6b7a74}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt)}
+  header{background:linear-gradient(180deg,#bff3fb,#d9f8fc);border-bottom:3px solid #8fd8ec;padding:14px 18px;display:flex;align-items:center;gap:8px}
+  header img{width:34px;height:34px;border-radius:9px}
+  header b{font-size:19px;color:#ff5c7a;font-weight:900}
+  main{max-width:480px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 12px}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .row span{color:var(--sub)}
+  .amt{font-size:26px;font-weight:900;color:var(--main-d);text-align:right;margin:14px 0 4px}
+  .btn{width:100%;border:0;border-radius:10px;background:var(--main);color:#fff;font-size:17px;font-weight:700;padding:15px;cursor:pointer}
+  .btn:disabled{opacity:.5}
+  .muted{color:var(--sub);font-size:12.5px;line-height:1.6}
+  .biz{font-size:12px;color:var(--sub);line-height:1.7}
+  .ok{text-align:center;font-size:18px;font-weight:800;color:#1e8449}
+  .fail{text-align:center;font-size:16px;font-weight:700;color:#c0392b}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><b id="hName">공부방</b></header>
+<main>
+  <div class="card" id="box">
+    <h2>수강료 카드결제</h2>
+    <div class="row"><span>학생</span><b id="vStu"></b></div>
+    <div class="row"><span>대상월</span><b id="vMonth"></b></div>
+    <div class="row"><span>내용</span><b>월 수강료</b></div>
+    <div class="amt" id="vAmt"></div>
+    <div id="result" style="margin:10px 0"></div>
+    <button class="btn" id="payBtn">카드로 결제하기</button>
+    <p class="muted" style="margin-top:10px">버튼을 누르면 카드사/PG사 보안 결제창이 열립니다. 카드번호 입력 또는 앱카드로 결제하세요. 카드 정보는 이 페이지나 공부방에 저장되지 않습니다.</p>
+  </div>
+  <div class="card biz" id="bizBox"></div>
+</main>
+<script>
+const q=new URLSearchParams(location.search);
+const P={st:q.get('st'),ch:q.get('ch'),n:q.get('n')||'공부방',s:q.get('s')||'',id:q.get('id')||'',m:q.get('m')||'',a:+q.get('a')||0,
+  bn:q.get('bn')||'',bno:q.get('bno')||'',bo:q.get('bo')||'',bt:q.get('bt')||'',ba:q.get('ba')||''};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(+n||0).toLocaleString('ko-KR')+'원';
+const monthTxt=P.m?P.m.replace('-','년 ')+'월':'';
+document.title=P.n+' 수강료 카드결제';
+hName.textContent=P.n;vStu.textContent=P.s;vMonth.textContent=monthTxt;vAmt.textContent=won(P.a);
+bizBox.innerHTML=`<b>가맹점 정보</b><br>상호: ${esc(P.bn||P.n)}${P.bo?' · 대표: '+esc(P.bo):''}<br>사업자등록번호: ${esc(P.bno||'-')}${P.bt?'<br>연락처: '+esc(P.bt):''}${P.ba?'<br>주소: '+esc(P.ba):''}<br>결제 대행: 포트원(PortOne) 연동 PG사<br><a href="guide.html#refund" style="color:var(--main-d)">환불규정</a> · <a href="guide.html#terms" style="color:var(--main-d)">이용약관</a> · <a href="guide.html#privacy" style="color:var(--main-d)">개인정보처리방침</a>`;
+function show(html){result.innerHTML=html}
+function done(pid){show(`<div class="ok">결제가 완료되었습니다</div><p class="muted" style="text-align:center">${esc(P.s)} 학생 ${esc(monthTxt)} 수강료 ${won(P.a)}<br>결제번호: ${esc(pid)}<br>카드사 승인 문자를 확인해 주세요. 감사합니다.</p>`);payBtn.style.display='none'}
+if(!P.st||!P.ch||!P.a){show('<div class="fail">결제 링크가 올바르지 않습니다.<br>공부방에 다시 요청해 주세요.</div>');payBtn.disabled=true}
+// 모바일 결제 후 돌아온 경우
+if(q.get('paymentId')){if(q.get('code'))show(`<div class="fail">결제가 완료되지 않았습니다</div><p class="muted" style="text-align:center">${esc(q.get('message')||q.get('code'))}<br>다시 시도해 주세요.</p>`);else done(q.get('paymentId'))}
+function loadSdk(){return new Promise((ok,no)=>{if(window.PortOne)return ok();const sc=document.createElement('script');sc.src='https://cdn.portone.io/v2/browser-sdk.js';sc.onload=ok;sc.onerror=()=>no(new Error('결제 모듈을 불러오지 못했습니다'));document.head.appendChild(sc)})}
+payBtn.onclick=async()=>{payBtn.disabled=true;
+  try{await loadSdk();
+    const base=new URLSearchParams(location.search);['paymentId','code','message','pgCode','pgMessage','transactionType','txId'].forEach(k=>base.delete(k));
+    const paymentId='pay-'+(P.id||'x')+'-'+P.m.replace('-','')+'-'+Date.now().toString(36);
+    const r=await PortOne.requestPayment({storeId:P.st,channelKey:P.ch,paymentId,orderName:`${P.s} ${P.m} 수강료`,totalAmount:P.a,currency:'CURRENCY_KRW',payMethod:'CARD',
+      redirectUrl:location.origin+location.pathname+'?'+base.toString()});
+    if(!r)return;
+    if(r.code!==undefined)show(`<div class="fail">결제가 완료되지 않았습니다</div><p class="muted" style="text-align:center">${esc(r.message||r.code)}</p>`);
+    else done(r.paymentId);
+  }catch(e){show(`<div class="fail">${esc(e.message||'결제창 오류')}</div>`)}
+  finally{payBtn.disabled=false}};
+</script>
+</body>
+</html>
