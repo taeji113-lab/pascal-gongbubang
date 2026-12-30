@@ -99,7 +99,7 @@
 <body>
 <header>
   <div><h1><img src="icon-192.png" alt=""><span id="hdrName">파스칼 공부방</span></h1><small>학습관리 · 등하원 알림 · 주간 리포트 · 카드 수납</small></div>
-  <div style="text-align:right"><small id="hdrDate"></small> <small style="opacity:.8">v1.5</small><br><button id="installBtn" class="btn gray" style="display:none;margin-top:6px">📲 앱 설치</button> <button class="btn gray" style="margin-top:6px" onclick="shareApp()">💬 카톡 공유</button></div>
+  <div style="text-align:right"><small id="hdrDate"></small> <small style="opacity:.8">v1.6</small><br><button id="installBtn" class="btn" style="margin-top:6px">📲 앱 설치</button> <button class="btn gray" style="margin-top:6px" onclick="shareApp()">💬 카톡 공유</button></div>
 </header>
 <nav id="nav">
   <button data-tab="dash" class="on">대시보드</button>
@@ -277,6 +277,11 @@
   <p class="muted" style="font-size:12px;margin:0">옆 사람은 휴대폰 카메라로 QR을 찍으면 바로 열려요</p>
   <p style="font-size:12px;word-break:break-all;margin:8px 0 0">https://taeji113-lab.github.io/pascal-gongbubang/</p>
   <div style="margin-top:14px"><button class="btn gray" onclick="closeModal('shareModal')">닫기</button></div>
+</div></div>
+<div class="modal-bg" id="installModal"><div class="modal">
+  <h3>📲 앱 설치하기</h3>
+  <div id="installGuide" style="font-size:15px;line-height:1.7"></div>
+  <div style="margin-top:14px;text-align:right"><button class="btn gray" onclick="closeModal('installModal')">닫기</button></div>
 </div></div>
 <div class="modal-bg" id="queueModal"><div class="modal">
   <h3>학부모님께 문자 보내기</h3>
@@ -518,8 +523,18 @@ function saveSettings(){Object.assign(db.settings,{name:setName.value.trim()||'�
 function exportData(){const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='파스칼공부방_백업_'+today()+'.json';a.click()}
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(!confirm('현재 데이터를 백업 파일로 덮어쓸까요?'))return;db=d;save();loadSettings();render();toast('불러오기 완료')}catch(e){toast('올바른 백업 파일이 아닙니다')}};r.readAsText(f)}
 /* 앱 설치(PWA) / 공유 */
-let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='inline-block'});
-installBtn.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display='none'};
+let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isStandalone())installBtn.style.display='none';
+window.addEventListener('appinstalled',()=>{installBtn.style.display='none';closeModal('installModal');toast('설치 완료! 홈 화면의 "파스칼공부방" 아이콘으로 여세요')});
+const CHROME_INTENT='intent://taeji113-lab.github.io/pascal-gongbubang/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')+';end';
+function installGuideHtml(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/i.test(ua);const and=/Android/i.test(ua);const kakao=/KAKAOTALK/i.test(ua);const samsung=/SamsungBrowser/i.test(ua);const chrome=/Chrome\//.test(ua)&&!samsung&&!/EdgA|OPR|NAVER|Whale|KAKAOTALK/i.test(ua);
+  const btn='<a class="btn" style="display:block;text-align:center;padding:13px;font-size:16px;text-decoration:none;margin:6px 0" href="'+CHROME_INTENT+'">크롬으로 열기</a>';
+  if(ios)return `<b>아이폰은 사파리에서 설치해요</b><ol style="padding-left:20px;margin:6px 0">${kakao?'<li>오른쪽 아래 <b>⋯</b> 또는 나침반 아이콘 → <b>Safari로 열기</b></li>':''}<li>화면 아래 가운데 <b>공유 버튼(□↑)</b>을 눌러요</li><li>목록을 내려 <b>"홈 화면에 추가"</b> → 오른쪽 위 <b>추가</b></li></ol><p class="muted">홈 화면에 "파스칼공부방" 아이콘이 생겨요.</p>`;
+  if(and&&!chrome)return `<b>크롬에서 열어야 설치돼요</b><p style="margin:6px 0">아래 버튼을 누르면 크롬으로 열려요. 열린 화면에서 다시 <b>📲 앱 설치</b>를 눌러 주세요.</p>${btn}<p class="muted">크롬이 없으면 플레이스토어로 이동해요.${samsung?'<br>삼성 인터넷에서 바로 설치하려면: 아래 ≡ 메뉴 → 현재 페이지 추가 → 홈 화면':''}</p>`;
+  return `<b>크롬 메뉴에서 설치해요</b><ol style="padding-left:20px;margin:6px 0"><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요</li><li><b>"앱 설치"</b> 또는 <b>"홈 화면에 추가"</b>를 눌러요</li><li><b>설치</b>를 누르면 끝!</li></ol><p class="muted">이미 설치했다면 홈 화면이나 앱 목록의 "파스칼공부방" 아이콘으로 여세요.</p>`}
+installBtn.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;deferredPrompt=null;if(c.outcome==='accepted')return}
+  installGuide.innerHTML=installGuideHtml();document.getElementById('installModal').classList.add('show')};
 const APP_URL='https://taeji113-lab.github.io/pascal-gongbubang/';
 const SHARE_TEXT=`[${'파스칼 공부방'} 앱]
 아래 링크를 눌러 열어주세요.
