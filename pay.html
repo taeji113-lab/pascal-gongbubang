@@ -47,6 +47,10 @@
 </main>
 <script>
 const q=new URLSearchParams(location.search);
+// 짧은 링크(d=) 해석 + 공부방 고정 정보
+const FIX={st:'store-e8fc655a-e41c-430a-8ff0-c9d3a1c59385',ch:'channel-key-9c70cc2e-df8a-48a6-9cd0-e563c78ebe08',n:'파스칼 공부방',bn:'파스칼 공부방',bno:'488-94-02129',bo:'전혜주',bt:'010-7590-7845',ba:'경기 용인시 수지구 수풍로 13, 101동 106호'};
+(function(){const d=q.get('d');if(d){try{const j=JSON.parse(decodeURIComponent(escape(atob(d.replace(/-/g,'+').replace(/_/g,'/')))));const set=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')q.set(k,v)};set('id',j.i);set('s',j.s);set('m',j.m);set('a',j.a);set('pp',j.p);set('pn',j.t)}catch(e){q.set('bad','1')}}
+  for(const k in FIX)if(!q.get(k))q.set(k,FIX[k])})();
 const P={st:q.get('st'),ch:q.get('ch'),n:q.get('n')||'공부방',s:q.get('s')||'',id:q.get('id')||'',m:q.get('m')||'',a:+q.get('a')||0,
   pp:q.get('pp')||'',pn:q.get('pn')||'',bn:q.get('bn')||'',bno:q.get('bno')||'',bo:q.get('bo')||'',bt:q.get('bt')||'',ba:q.get('ba')||''};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,7 +61,7 @@ hName.textContent=P.n;vStu.textContent=P.s;vMonth.textContent=monthTxt;vAmt.text
 bizBox.innerHTML=`<b>가맹점 정보</b><br>상호: ${esc(P.bn||P.n)}${P.bo?' · 대표: '+esc(P.bo):''}<br>사업자등록번호: ${esc(P.bno||'-')}${P.bt?'<br>연락처: '+esc(P.bt):''}${P.ba?'<br>주소: '+esc(P.ba):''}<br>결제 대행: 포트원(PortOne) 연동 PG사<br><a href="guide.html#refund" style="color:var(--main-d)">환불규정</a> · <a href="guide.html#terms" style="color:var(--main-d)">이용약관</a> · <a href="guide.html#privacy" style="color:var(--main-d)">개인정보처리방침</a>`;
 function show(html){result.innerHTML=html}
 function done(pid){show(`<div class="ok">결제가 완료되었습니다</div><p class="muted" style="text-align:center">${esc(P.s)} 학생 ${esc(monthTxt)} 수강료 ${won(P.a)}<br>결제번호: ${esc(pid)}<br>카드사 승인 문자를 확인해 주세요. 감사합니다.</p>`);payBtn.style.display='none'}
-if(!P.st||!P.ch||!P.a){show('<div class="fail">결제 링크가 올바르지 않습니다.<br>공부방에 다시 요청해 주세요.</div>');payBtn.disabled=true}
+if(!P.st||!P.ch||!P.a||q.get('bad')){show('<div class="fail">결제 링크가 잘렸거나 올바르지 않습니다.<br>문자의 링크 전체를 눌렀는지 확인하거나 공부방에 다시 요청해 주세요.</div>');payBtn.disabled=true;vAmt.textContent='-'}
 // 모바일 결제 후 돌아온 경우
 if(q.get('paymentId')){if(q.get('code'))show(`<div class="fail">결제가 완료되지 않았습니다</div><p class="muted" style="text-align:center">${esc(q.get('message')||q.get('code'))}<br>다시 시도해 주세요.</p>`);else done(q.get('paymentId'))}
 function loadSdk(){return new Promise((ok,no)=>{if(window.PortOne)return ok();const sc=document.createElement('script');sc.src='https://cdn.portone.io/v2/browser-sdk.js';sc.onload=ok;sc.onerror=()=>no(new Error('결제 모듈을 불러오지 못했습니다'));document.head.appendChild(sc)})}

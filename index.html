@@ -502,7 +502,7 @@ function handlePgReturn(){const q=new URLSearchParams(location.search);if(!q.get
   document.querySelector('[data-tab="pay"]')?.click();
   if(q.get('code')){store.removeItem(PEND);toast('결제 취소/실패: '+(q.get('message')||q.get('code')));return}
   if(q.get('paymentId'))finishPortone(q.get('paymentId'))}
-function parentPayUrl(s,m){const b=biz();const q=new URLSearchParams({st:db.settings.poStore,ch:db.settings.poChannel,n:db.settings.name,s:s.name,id:s.id,m,a:s.fee,bn:b.name||db.settings.name,bno:b.no||'',bo:b.owner||'',bt:b.tel||'',ba:b.addr||'',pp:s.parent||'',pn:(s.phone||'').replace(/\D/g,'')});return APP_URL+'pay.html?'+q.toString()}
+function parentPayUrl(s,m){const j=JSON.stringify({i:s.id,s:s.name,m,a:+s.fee||0,p:s.parent||'',t:(s.phone||'').replace(/\D/g,'')});const b64=btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return APP_URL+'pay.html?d='+b64}
 // 토스페이먼츠 실결제 (클라이언트 키 설정 시). 승인(confirm)은 반드시 서버에서 시크릿 키로 처리
 function tossPay(s,m){const go=()=>{const tp=TossPayments(db.settings.toss);tp.requestPayment('카드',{amount:s.fee,orderId:'ord_'+s.id+'_'+m.replace('-','')+'_'+Date.now(),orderName:`${s.name} ${m} 수강료`,customerName:s.parent,successUrl:(db.settings.api||location.origin)+'/payments/success',failUrl:(db.settings.api||location.origin)+'/payments/fail'}).catch(e=>toast('결제 취소/실패: '+e.message))};
   if(window.TossPayments)return go();const sc=document.createElement('script');sc.src='https://js.tosspayments.com/v1/payment';sc.onload=go;sc.onerror=()=>toast('토스 SDK 로드 실패');document.head.appendChild(sc)}
