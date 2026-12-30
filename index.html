@@ -322,6 +322,7 @@ let db=JSON.parse(store.getItem(KEY)||'null')||{
   logs:[],
   lastAutoWeek:''
 };
+if(db.settings&&!db.settings.poStore){db.settings.poStore='store-e8fc655a-e41c-430a-8ff0-c9d3a1c59385';db.settings.poChannel='channel-key-9c70cc2e-df8a-48a6-9cd0-e563c78ebe08';if(!db.settings.payMode||db.settings.payMode==='demo')db.settings.payMode='portone';store.setItem(KEY,JSON.stringify(db))}
 if(db.settings&&!(db.settings.biz&&db.settings.biz.no)){db.settings.biz={name:'파스칼 공부방',no:'488-94-02129',owner:'전혜주',tel:'010-7590-7845',addr:'경기 용인시 수지구 수풍로 13, 101동 106호'}}
 if(db.settings&&/비타민/.test(db.settings.name||'')){db.settings.name='파스칼 공부방';store.setItem(KEY,JSON.stringify(db))}
 function save(){store.setItem(KEY,JSON.stringify(db))}
