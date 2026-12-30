@@ -48,7 +48,7 @@
 <script>
 const q=new URLSearchParams(location.search);
 const P={st:q.get('st'),ch:q.get('ch'),n:q.get('n')||'공부방',s:q.get('s')||'',id:q.get('id')||'',m:q.get('m')||'',a:+q.get('a')||0,
-  bn:q.get('bn')||'',bno:q.get('bno')||'',bo:q.get('bo')||'',bt:q.get('bt')||'',ba:q.get('ba')||''};
+  pp:q.get('pp')||'',pn:q.get('pn')||'',bn:q.get('bn')||'',bno:q.get('bno')||'',bo:q.get('bo')||'',bt:q.get('bt')||'',ba:q.get('ba')||''};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(+n||0).toLocaleString('ko-KR')+'원';
 const monthTxt=P.m?P.m.replace('-','년 ')+'월':'';
@@ -65,7 +65,7 @@ payBtn.onclick=async()=>{payBtn.disabled=true;
   try{await loadSdk();
     const base=new URLSearchParams(location.search);['paymentId','code','message','pgCode','pgMessage','transactionType','txId'].forEach(k=>base.delete(k));
     const paymentId='pay-'+(P.id||'x')+'-'+P.m.replace('-','')+'-'+Date.now().toString(36);
-    const r=await PortOne.requestPayment({storeId:P.st,channelKey:P.ch,paymentId,orderName:`${P.s} ${P.m} 수강료`,totalAmount:P.a,currency:'CURRENCY_KRW',payMethod:'CARD',
+    const r=await PortOne.requestPayment({storeId:P.st,channelKey:P.ch,paymentId,orderName:`${P.s} ${P.m} 수강료`,totalAmount:P.a,currency:'CURRENCY_KRW',payMethod:'CARD',customer:{fullName:P.pp||P.s,phoneNumber:(P.pn||P.bt).replace(/\D/g,'')||undefined,email:'dream7575@naver.com'},
       redirectUrl:location.origin+location.pathname+'?'+base.toString()});
     if(!r)return;
     if(r.code!==undefined)show(`<div class="fail">결제가 완료되지 않았습니다</div><p class="muted" style="text-align:center">${esc(r.message||r.code)}</p>`);
